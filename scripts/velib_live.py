@@ -7,6 +7,15 @@ from datetime import datetime
 
 import requests
 
+KAFKA_CONFIG = {
+    # Adresse du ou des brokers Kafka (ex: "localhost:9092" ou "kafka:29092" dans Docker)
+    "kafka": "9092",
+    # Identifiant du client pour faciliter le suivi côté broker
+    "client.id": "tp-bigdata-api-collector",
+    # "all" (ou "-1") signifie que le leader et les réplicas synchronisées doivent confirmer l'écriture
+    "acks": "all",
+}
+
 BASE_URL = "https://velib-metropole-opendata.smovengo.cloud/opendata/Velib_Metropole"
 STATUS_URL = f"{BASE_URL}/station_status.json"
 INFO_URL = f"{BASE_URL}/station_information.json"
@@ -100,7 +109,7 @@ def display(status_payload, info_payload):
     print(f"Actualisation dans {REFRESH_SECONDS} secondes — CTRL+C pour arrêter.")
 
 
-def main():
+def main(producer=None):
     print("Démarrage de la consultation des API Vélib'...")
     while True:
         try:
@@ -123,6 +132,6 @@ def main():
 
 if __name__ == "__main__":
     try:
-        main()
+        main(producer = Producer(KAFKA_CONFIG))
     except KeyboardInterrupt:
         print("\nArrêt de la consultation.")
